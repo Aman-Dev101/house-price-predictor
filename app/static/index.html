@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House Price Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { margin-bottom: .25rem; }
+    .sub { color: #666; margin-top: 0; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
+    label { display: flex; flex-direction: column; font-size: .85rem; gap: .25rem; }
+    input, select { padding: .5rem; font-size: 1rem; border: 1px solid #bbb; border-radius: 6px; }
+    button { grid-column: 1 / -1; padding: .75rem; font-size: 1rem; background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    #result { margin-top: 1.5rem; padding: 1rem; border-radius: 8px; background: #f0f6ff; display: none; }
+    #result.error { background: #fff0f0; color: #a00; }
+    .price { font-size: 2rem; font-weight: 700; }
+    .foot { margin-top: 2rem; font-size: .8rem; color: #777; }
+  </style>
+</head>
+<body>
+  <h1>🏠 House Price Predictor</h1>
+  <p class="sub">Estimate a sale price from basic property details.</p>
+
+  <form id="f">
+    <label>Overall quality (1-10)<input name="overall_qual" type="number" min="1" max="10" value="7" required></label>
+    <label>Overall condition (1-10)<input name="overall_cond" type="number" min="1" max="10" value="5" required></label>
+    <label>1st floor (sq ft)<input name="first_flr_sf" type="number" value="1200" required></label>
+    <label>2nd floor (sq ft)<input name="second_flr_sf" type="number" value="600" required></label>
+    <label>Basement (sq ft)<input name="total_bsmt_sf" type="number" value="800" required></label>
+    <label>Lot area (sq ft)<input name="lot_area" type="number" value="9000" required></label>
+    <label>Year built (up to 2010)<input name="year_built" type="number" max="2010" value="2000" required></label>
+    <label>Year remodeled (optional)<input name="year_remodeled" type="number" max="2010"></label>
+    <label>Full baths<input name="full_bath" type="number" min="0" max="4" value="2" required></label>
+    <label>Half baths<input name="half_bath" type="number" min="0" max="2" value="1" required></label>
+    <label>Bedrooms<input name="bedrooms" type="number" min="0" max="8" value="3" required></label>
+    <label>Garage (cars)<input name="garage_cars" type="number" min="0" max="4" value="2" required></label>
+    <label style="grid-column: 1 / -1">Neighborhood
+      <select name="neighborhood" id="nb"></select>
+    </label>
+    <button type="submit">Predict price</button>
+  </form>
+
+  <div id="result"></div>
+  <p class="foot">Model: XGBoost trained on Ames, Iowa sales from 2006-2010 (about 1,450 houses).
+    Not suitable for other markets or current prices. API docs: <a href="/docs">/docs</a></p>
+
+<script>
+  const hoods = ["Blmngtn","Blueste","BrDale","BrkSide","ClearCr","CollgCr","Crawfor","Edwards","Gilbert",
+    "IDOTRR","MeadowV","Mitchel","NAmes","NPkVill","NWAmes","NoRidge","NridgHt","OldTown","SWISU",
+    "Sawyer","SawyerW","Somerst","StoneBr","Timber","Veenker"];
+  const nb = document.getElementById("nb");
+  hoods.forEach(h => nb.add(new Option(h, h, h === "NAmes", h === "NAmes")));
+
+  const money = n => new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 0}).format(n);
+  const box = document.getElementById("result");
+
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = {};
+    new FormData(e.target).forEach((v, k) => {
+      if (v === "") return;                       // skip optional empty fields
+      payload[k] = k === "neighborhood" ? v : Number(v);
+    });
+    box.style.display = "block";
+    box.className = "";
+    box.textContent = "Predicting...";
+    try {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.className = "error";
+        box.textContent = "Invalid input: " + data.detail.map(d => d.msg).join("; ");
+        return;
+      }
+      box.innerHTML = `<div class="price">${money(data.predicted_price)}</div>
+        <div>Rough range: ${money(data.estimated_low)} to ${money(data.estimated_high)}</div>`;
+    } catch (err) {
+      box.className = "error";
+      box.textContent = "Could not reach the server.";
+    }
+  });
+</script>
+</body>
+</html>
