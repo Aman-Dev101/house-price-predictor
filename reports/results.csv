@@ -1,0 +1,6 @@
+,RMSE (log),Std
+Mean baseline,0.3993,0.0168
+Ridge,0.1143,0.0083
+XGBoost,0.1151,0.006
+XGBoost (tuned),0.1116,
+
