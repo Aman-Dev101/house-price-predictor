@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
+.DS_Store
+
+# data and models: keep out of git (we'll document how to get them)
+data/*.csv
+models/*.pkl
+models/*.joblib
