@@ -4,7 +4,7 @@ An end-to-end machine learning project: predicts house sale prices from property
 details using XGBoost, explains predictions with SHAP, and serves them through a
 FastAPI service with a web form. Containerized with Docker and deployed on Render.
 
-**🔗 Live demo:** <your-render-url>
+**🔗 Live demo:** https://house-price-predictor-uvm5.onrender.com
 *(Hosted on Render's free tier: the first request after inactivity can take about a minute.)*
 
 ![App screenshot](reports/figures/app_screenshot.png)
@@ -69,7 +69,7 @@ the fold-to-fold variation), which is common on a dataset this small.
 
 ## Run locally
 ```bash
-git clone https://github.com/<your-username>/house-price-predictor.git
+git clone https://github.com/<Aman-Dev101>/house-price-predictor.git
 cd house-price-predictor
 python -m venv venv && source venv/bin/activate    # Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -98,9 +98,8 @@ curl -X POST <your-render-url>/predict \
        "bedrooms": 3, "garage_cars": 2, "lot_area": 9000, "neighborhood": "NAmes"}'
 ```
 ```json
-{"predicted_price": 000000.0, "estimated_low": 000000.0, "estimated_high": 000000.0}
+{"predicted_price": 179500, "estimated_low": 165100, "estimated_high": 193900}
 ```
-*(Replace the response with what you actually get.)*
 
 ## Limitations
 - Trained on sales from one city (Ames, Iowa) between 2006 and 2010. It does
