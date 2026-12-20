@@ -7,3 +7,4 @@ __pycache__/
 
 # data and models: keep out of git (we'll document how to get them)
 data/*.csv
+.pytest_cache/
