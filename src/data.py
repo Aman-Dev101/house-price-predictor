@@ -28,12 +28,17 @@ def fill_none_categories(df):
     return df
 
 
-def prepare(df):
-    """Raw dataframe -> (X, y) where y is log(1 + SalePrice)."""
-    df = remove_outliers(df)
+def clean_features(df):
+    """Cleaning that must happen at BOTH training and prediction time."""
     df = fill_none_categories(df)
     df = add_features(df)
-    df["MSSubClass"] = df["MSSubClass"].astype(str)  # it's a category code, not a number
+    df["MSSubClass"] = df["MSSubClass"].astype(int).astype(str)
+    return df
+
+
+def prepare(df):
+    """Raw training dataframe -> (X, y) where y is log(1 + SalePrice)."""
+    df = remove_outliers(df)
     y = np.log1p(df["SalePrice"])
-    X = df.drop(columns=["SalePrice", "Id"])
+    X = clean_features(df).drop(columns=["SalePrice", "Id"])
     return X, y
